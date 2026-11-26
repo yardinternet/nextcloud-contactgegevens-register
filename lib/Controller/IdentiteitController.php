@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\ContactgegevensRegister\Controller;
 
 use OCA\ContactgegevensRegister\AppInfo\Application;
+use OCA\ContactgegevensRegister\Exception\NietGevondenException;
 use OCA\ContactgegevensRegister\Exception\OngeldigeInvoerException;
 use OCA\ContactgegevensRegister\ResponseDefinitions;
 use OCA\ContactgegevensRegister\Service\IdentiteitService;
@@ -57,5 +58,26 @@ final class IdentiteitController extends OCSController {
 			$result['identiteit']->jsonSerialize(),
 			$result['aangemaakt'] ? Http::STATUS_CREATED : Http::STATUS_OK,
 		);
+	}
+
+	/**
+	 * Delete an identiteit and its contactgegevens
+	 *
+	 * @param string $uuid UUID of the identiteit
+	 * @return DataResponse<Http::STATUS_NO_CONTENT, list<empty>, array{}>|DataResponse<Http::STATUS_NOT_FOUND, ContactgegevensRegisterFout, array{}>
+	 *
+	 * 204: Identiteit deleted
+	 * 404: Identiteit not found
+	 */
+	#[PublicPage]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/identiteiten/{uuid}')]
+	public function destroy(string $uuid): DataResponse {
+		try {
+			$this->identiteitService->delete($uuid);
+		} catch (NietGevondenException $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		return new DataResponse([], Http::STATUS_NO_CONTENT);
 	}
 }
