@@ -20,6 +20,28 @@
             }
         },
         "schemas": {
+            "Fout": {
+                "type": "object",
+                "required": [
+                    "message"
+                ],
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Identiteit": {
+                "type": "object",
+                "required": [
+                    "uuid"
+                ],
+                "properties": {
+                    "uuid": {
+                        "type": "string"
+                    }
+                }
+            },
             "OCSMeta": {
                 "type": "object",
                 "required": [
@@ -47,14 +69,16 @@
         }
     },
     "paths": {
-        "/ocs/v2.php/apps/contactgegevensregister/api": {
-            "get": {
-                "operationId": "api-index",
-                "summary": "An example API endpoint",
+        "/ocs/v2.php/apps/contactgegevensregister/api/v1/identiteiten": {
+            "post": {
+                "operationId": "identiteit-create",
+                "summary": "Find or create the identiteit of an HMAC",
+                "description": "During a key rotation the client also sends the HMAC of the previous key. An identiteit that only has that HMAC is re-keyed and keeps its UUID.",
                 "tags": [
-                    "api"
+                    "identiteit"
                 ],
                 "security": [
+                    {},
                     {
                         "bearer_auth": []
                     },
@@ -62,6 +86,31 @@
                         "basic_auth": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "hmac"
+                                ],
+                                "properties": {
+                                    "hmac": {
+                                        "type": "string",
+                                        "description": "HMAC-SHA256 of the login identifier, 64 lowercase hexadecimal characters"
+                                    },
+                                    "vorigeHmac": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "HMAC of the login identifier with the previous key, only during a key rotation"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "parameters": [
                     {
                         "name": "OCS-APIRequest",
@@ -76,7 +125,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Data returned",
+                        "description": "Existing identiteit found or re-keyed",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -96,15 +145,7 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {
-                                                    "type": "object",
-                                                    "required": [
-                                                        "message"
-                                                    ],
-                                                    "properties": {
-                                                        "message": {
-                                                            "type": "string"
-                                                        }
-                                                    }
+                                                    "$ref": "#/components/schemas/Identiteit"
                                                 }
                                             }
                                         }
@@ -113,8 +154,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "Current user is not logged in",
+                    "201": {
+                        "description": "Identiteit created",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -133,7 +174,39 @@
                                                 "meta": {
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
-                                                "data": {}
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Identiteit"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid HMAC, or vorigeHmac equals hmac",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Fout"
+                                                }
                                             }
                                         }
                                     }
@@ -145,5 +218,10 @@
             }
         }
     },
-    "tags": []
+    "tags": [
+        {
+            "name": "identiteit",
+            "description": "The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default)."
+        }
+    ]
 }
