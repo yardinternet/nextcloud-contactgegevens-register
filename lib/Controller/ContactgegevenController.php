@@ -124,4 +124,28 @@ final class ContactgegevenController extends OCSController {
 			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 	}
+
+	/**
+	 * Forget a contactgegeven
+	 *
+	 * The contactgegeven is deleted. When it was the primary one, the identiteit has none until another one is made
+	 * primary.
+	 *
+	 * @param string $uuid UUID of the contactgegeven
+	 * @return DataResponse<Http::STATUS_NO_CONTENT, list<empty>, array{}>|DataResponse<Http::STATUS_NOT_FOUND, ContactgegevensRegisterFout, array{}>
+	 *
+	 * 204: Contactgegeven deleted
+	 * 404: Contactgegeven not found
+	 */
+	#[PublicPage]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/contactgegevens/{uuid}')]
+	public function destroy(string $uuid): DataResponse {
+		try {
+			$this->contactgegevenService->delete($uuid);
+		} catch (NietGevondenException $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		return new DataResponse([], Http::STATUS_NO_CONTENT);
+	}
 }
