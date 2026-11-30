@@ -19,7 +19,7 @@ use Test\TestCase;
 
 #[Group('DB')]
 final class IdentiteitMapperTest extends TestCase {
-	private IdentiteitMapper $mapper;
+	private IdentiteitMapper $identiteitMapper;
 	private ContactgegevenMapper $contactgegevenMapper;
 	/** @var list<int> */
 	private array $createdIds = [];
@@ -27,22 +27,22 @@ final class IdentiteitMapperTest extends TestCase {
 	#[\Override]
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = Server::get(IdentiteitMapper::class);
+		$this->identiteitMapper = Server::get(IdentiteitMapper::class);
 		$this->contactgegevenMapper = Server::get(ContactgegevenMapper::class);
 	}
 
 	#[\Override]
 	protected function tearDown(): void {
-		$this->mapper->deleteByIds($this->createdIds);
+		$this->identiteitMapper->deleteByIds($this->createdIds);
 		parent::tearDown();
 	}
 
 	public function testFindsByIdByUuidAndByHmac(): void {
 		$identiteit = $this->createIdentiteit(new DateTimeImmutable('2026-11-26 12:34:56', new DateTimeZone('UTC')));
 
-		$byId = $this->mapper->findById($identiteit->getId());
-		$byUuid = $this->mapper->findByUuid($identiteit->getUuid());
-		$byHmac = $this->mapper->findByHmac($identiteit->getHmac());
+		$byId = $this->identiteitMapper->findById($identiteit->getId());
+		$byUuid = $this->identiteitMapper->findByUuid($identiteit->getUuid());
+		$byHmac = $this->identiteitMapper->findByHmac($identiteit->getHmac());
 
 		$this->assertSame($identiteit->getUuid(), $byId->getUuid());
 		$this->assertSame($identiteit->getId(), $byUuid->getId());
@@ -53,7 +53,7 @@ final class IdentiteitMapperTest extends TestCase {
 
 	public function testFindByUuidThrowsForUnknownUuid(): void {
 		$this->expectException(DoesNotExistException::class);
-		$this->mapper->findByUuid(Uuid::v4()->toRfc4122());
+		$this->identiteitMapper->findByUuid(Uuid::v4()->toRfc4122());
 	}
 
 	public function testHmacIsUnique(): void {
@@ -77,7 +77,7 @@ final class IdentiteitMapperTest extends TestCase {
 		$contactgegeven->setIsPrimair(true);
 		$this->contactgegevenMapper->insert($contactgegeven);
 
-		$this->assertSame(1, $this->mapper->deleteByIds([$identiteit->getId()]));
+		$this->assertSame(1, $this->identiteitMapper->deleteByIds([$identiteit->getId()]));
 
 		$this->assertSame([], $this->contactgegevenMapper->findByIdentiteit($identiteit->getId()));
 		$this->expectException(DoesNotExistException::class);
@@ -88,7 +88,7 @@ final class IdentiteitMapperTest extends TestCase {
 		$before = $this->createIdentiteit(new DateTimeImmutable('2000-01-01 23:59:59', new DateTimeZone('UTC')));
 		$at = $this->createIdentiteit(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
-		$ids = $this->mapper->findIdsWithHmacGezetOpBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
+		$ids = $this->identiteitMapper->findIdsWithHmacGezetOpBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
 		$this->assertContains($before->getId(), $ids);
 		$this->assertNotContains($at->getId(), $ids);
@@ -107,7 +107,7 @@ final class IdentiteitMapperTest extends TestCase {
 		$contactgegeven->setWaarde('b@example.org');
 		$this->contactgegevenMapper->insert($contactgegeven);
 
-		$ids = $this->mapper->findIdsWithoutContactgegevensBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
+		$ids = $this->identiteitMapper->findIdsWithoutContactgegevensBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
 		$this->assertContains($empty->getId(), $ids);
 		$this->assertNotContains($withContactgegeven->getId(), $ids);
@@ -118,8 +118,8 @@ final class IdentiteitMapperTest extends TestCase {
 		$first = $this->createIdentiteit();
 		$second = $this->createIdentiteit();
 
-		$this->assertSame(2, $this->mapper->deleteByIds([$first->getId(), $second->getId()]));
-		$this->assertSame(0, $this->mapper->deleteByIds([]));
+		$this->assertSame(2, $this->identiteitMapper->deleteByIds([$first->getId(), $second->getId()]));
+		$this->assertSame(0, $this->identiteitMapper->deleteByIds([]));
 	}
 
 	private function createIdentiteit(?DateTimeImmutable $hmacGezetOp = null, ?string $hmac = null): Identiteit {
@@ -127,7 +127,7 @@ final class IdentiteitMapperTest extends TestCase {
 		$identiteit->setUuid(Uuid::v4()->toRfc4122());
 		$identiteit->setHmac($hmac ?? bin2hex(random_bytes(32)));
 		$identiteit->setHmacGezetOp($hmacGezetOp ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
-		$this->mapper->insert($identiteit);
+		$this->identiteitMapper->insert($identiteit);
 		$this->createdIds[] = $identiteit->getId();
 
 		return $identiteit;
