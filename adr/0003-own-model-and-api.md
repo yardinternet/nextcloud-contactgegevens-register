@@ -96,8 +96,14 @@ Rules for the API:
     to OpenRegister ([0001](0001-dedicated-nextcloud-app.md)).
   - It is never handed out again after a delete, so a reference that the Mijn Omgeving or the audit log
     ([0008](0008-audit-by-identiteit-uuid.md)) still holds can't point at a different record.
-- Requests and responses are plain JSON, without the OCS envelope that Nextcloud's OCS API wraps around its data.
-- A list is a plain JSON array. An identiteit has a handful of contactgegevens, so there is no pagination.
+- The API is an OCS API, as the Nextcloud developer documentation recommends for app APIs: the controllers extend
+  `OCSController` and declare their routes with `#[ApiRoute]`. The endpoints above live under
+  `/ocs/v2.php/apps/contactgegevensregister/api/v1/`.
+- Every request sends the header `OCS-APIRequest: true`. The header satisfies Nextcloud's CSRF check, so no endpoint
+  turns that check off with `#[NoCSRFRequired]`.
+- Responses are JSON in the OCS envelope: the data in `ocs.data`, the status in `ocs.meta`. The HTTP status code is
+  the real one, such as `404` or `409`, and a `204` has no body.
+- A list is a JSON array in `ocs.data`. An identiteit has a handful of contactgegevens, so there is no pagination.
 - Adding a `waarde` that the identiteit already holds for that `soort` returns `409 Conflict`.
 - There is no general update. Each supported change has its own endpoint, and a `waarde` can't be changed at all
   ([0010](0010-action-endpoints-instead-of-patch.md)).
@@ -125,6 +131,8 @@ Version 1 handles email addresses only. Two things are left for later:
 - Good, because Nextcloud's `Entity` maps `snake_case` columns to camelCase properties, so a column such as
   `geverifieerd_op` gives the property `geverifieerdOp` for free. The camelCase names, UUIDs and ISO dates carry over
   to OpenRegister properties unchanged.
+- Good, because the API follows Nextcloud's convention for app APIs, and the CSRF check stays on for every endpoint.
+- Bad, because every response is wrapped in the OCS envelope, and every request needs the `OCS-APIRequest` header.
 - Bad, because a migration to a Klantinteracties API needs a mapping. It would also have to run through the Mijn
   Omgeving, because only the Mijn Omgeving has the raw identifiers and their types.
 - Bad, because municipal developers have to learn the names from the API documentation instead of recognising them.
@@ -163,6 +171,8 @@ path or query string, and no endpoint returns the internal `id`.
 
 ## More Information
 
+- Nextcloud's comparison of plain routes and OCS:
+  <https://docs.nextcloud.com/server/latest/developer_manual/digging_deeper/rest_apis.html>
 - Klantinteracties specification, for comparison:
   <https://raw.githubusercontent.com/maykinmedia/open-klant/master/src/openklant/components/klantinteracties/openapi.yaml>
 - Domain entities stay Dutch per the project rules; framework terms (Controller, Mapper, Service) stay English.
