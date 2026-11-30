@@ -23,5 +23,6 @@
 		<command>OCA\ContactgegevensRegister\Command\GenerateApiToken</command>
 		<command>OCA\ContactgegevensRegister\Command\GenerateSecretToken</command>
 		<command>OCA\ContactgegevensRegister\Command\Purge</command>
+		<command>OCA\ContactgegevensRegister\Command\PurgeEmpty</command>
 	</commands>
 </info>
