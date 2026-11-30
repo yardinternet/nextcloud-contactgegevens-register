@@ -56,4 +56,11 @@ final class ApiKeyServiceTest extends TestCase {
 		$this->service->generate();
 		$this->assertTrue($this->service->exists());
 	}
+
+	public function testRevokeRemovesTheKey(): void {
+		$this->service->generate();
+		$this->service->revoke();
+
+		$this->assertFalse($this->service->exists());
+	}
 }

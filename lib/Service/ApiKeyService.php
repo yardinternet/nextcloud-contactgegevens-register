@@ -45,6 +45,10 @@ class ApiKeyService {
 		return $key;
 	}
 
+	public function revoke(): void {
+		$this->appConfig->deleteKey(Application::APP_ID, self::CONFIG_KEY);
+	}
+
 	private function storedHash(): string {
 		return $this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '', lazy: true);
 	}
