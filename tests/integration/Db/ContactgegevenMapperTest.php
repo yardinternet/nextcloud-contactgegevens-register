@@ -18,14 +18,14 @@ use Test\TestCase;
 
 #[Group('DB')]
 final class ContactgegevenMapperTest extends TestCase {
-	private ContactgegevenMapper $mapper;
+	private ContactgegevenMapper $contactgegevenMapper;
 	private IdentiteitMapper $identiteitMapper;
 	private Identiteit $identiteit;
 
 	#[\Override]
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = Server::get(ContactgegevenMapper::class);
+		$this->contactgegevenMapper = Server::get(ContactgegevenMapper::class);
 		$this->identiteitMapper = Server::get(IdentiteitMapper::class);
 
 		$this->identiteit = new Identiteit();
@@ -45,7 +45,7 @@ final class ContactgegevenMapperTest extends TestCase {
 	public function testStoresAndReadsAllFields(): void {
 		$contactgegeven = $this->createContactgegeven('Jan@Example.org', new DateTimeImmutable('2026-11-26'), true);
 
-		$found = $this->mapper->findByUuid($contactgegeven->getUuid());
+		$found = $this->contactgegevenMapper->findByUuid($contactgegeven->getUuid());
 
 		$this->assertSame([
 			'uuid' => $contactgegeven->getUuid(),
@@ -61,7 +61,7 @@ final class ContactgegevenMapperTest extends TestCase {
 	public function testUnverifiedAndNotPrimairAreReadBack(): void {
 		$contactgegeven = $this->createContactgegeven('jan@example.org');
 
-		$found = $this->mapper->findByUuid($contactgegeven->getUuid());
+		$found = $this->contactgegevenMapper->findByUuid($contactgegeven->getUuid());
 
 		$this->assertNull($found->getGeverifieerdOp());
 		$this->assertFalse($found->getIsPrimair());
@@ -81,10 +81,10 @@ final class ContactgegevenMapperTest extends TestCase {
 	public function testExistsWaardeComparesCaseInsensitively(): void {
 		$this->createContactgegeven('Jan@Example.org');
 
-		$this->assertTrue($this->mapper->existsWaarde($this->identiteit->getId(), 'email', 'jan@example.org'));
-		$this->assertTrue($this->mapper->existsWaarde($this->identiteit->getId(), 'email', 'JAN@EXAMPLE.ORG'));
-		$this->assertFalse($this->mapper->existsWaarde($this->identiteit->getId(), 'email', 'piet@example.org'));
-		$this->assertFalse($this->mapper->existsWaarde($this->identiteit->getId(), 'telefoonnummer', 'jan@example.org'));
+		$this->assertTrue($this->contactgegevenMapper->existsWaarde($this->identiteit->getId(), 'email', 'jan@example.org'));
+		$this->assertTrue($this->contactgegevenMapper->existsWaarde($this->identiteit->getId(), 'email', 'JAN@EXAMPLE.ORG'));
+		$this->assertFalse($this->contactgegevenMapper->existsWaarde($this->identiteit->getId(), 'email', 'piet@example.org'));
+		$this->assertFalse($this->contactgegevenMapper->existsWaarde($this->identiteit->getId(), 'telefoonnummer', 'jan@example.org'));
 	}
 
 	public function testFindByIdentiteitFiltersOnVerification(): void {
@@ -93,26 +93,26 @@ final class ContactgegevenMapperTest extends TestCase {
 
 		$this->assertSame(
 			[$verified->getUuid(), $unverified->getUuid()],
-			$this->uuids($this->mapper->findByIdentiteit($this->identiteit->getId())),
+			$this->uuids($this->contactgegevenMapper->findByIdentiteit($this->identiteit->getId())),
 		);
 		$this->assertSame(
 			[$verified->getUuid()],
-			$this->uuids($this->mapper->findByIdentiteit($this->identiteit->getId(), true)),
+			$this->uuids($this->contactgegevenMapper->findByIdentiteit($this->identiteit->getId(), true)),
 		);
 		$this->assertSame(
 			[$unverified->getUuid()],
-			$this->uuids($this->mapper->findByIdentiteit($this->identiteit->getId(), false)),
+			$this->uuids($this->contactgegevenMapper->findByIdentiteit($this->identiteit->getId(), false)),
 		);
 	}
 
 	public function testFindPrimair(): void {
-		$this->assertNull($this->mapper->findPrimair($this->identiteit->getId(), 'email'));
+		$this->assertNull($this->contactgegevenMapper->findPrimair($this->identiteit->getId(), 'email'));
 
 		$this->createContactgegeven('a@example.org');
 		$primair = $this->createContactgegeven('b@example.org', isPrimair: true);
 
-		$this->assertSame($primair->getUuid(), $this->mapper->findPrimair($this->identiteit->getId(), 'email')?->getUuid());
-		$this->assertNull($this->mapper->findPrimair($this->identiteit->getId(), 'telefoonnummer'));
+		$this->assertSame($primair->getUuid(), $this->contactgegevenMapper->findPrimair($this->identiteit->getId(), 'email')?->getUuid());
+		$this->assertNull($this->contactgegevenMapper->findPrimair($this->identiteit->getId(), 'telefoonnummer'));
 	}
 
 	private function createContactgegeven(string $waarde, ?DateTimeImmutable $geverifieerdOp = null, bool $isPrimair = false): Contactgegeven {
@@ -124,7 +124,7 @@ final class ContactgegevenMapperTest extends TestCase {
 		$contactgegeven->setGeverifieerdOp($geverifieerdOp);
 		$contactgegeven->setIsPrimair($isPrimair);
 
-		return $this->mapper->insert($contactgegeven);
+		return $this->contactgegevenMapper->insert($contactgegeven);
 	}
 
 	/**
