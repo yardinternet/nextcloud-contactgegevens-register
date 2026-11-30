@@ -74,7 +74,6 @@ class IdentiteitMapper extends QBMapper {
 	 * @param list<int> $ids
 	 * @return int the number of deleted identiteiten
 	 * @throws Exception
-	 * @psalm-suppress PossiblyUnusedMethod Used by the purge, which is not built yet.
 	 */
 	public function deleteByIds(array $ids): int {
 		$deleted = 0;
@@ -93,7 +92,6 @@ class IdentiteitMapper extends QBMapper {
 	 *
 	 * @return list<int>
 	 * @throws Exception
-	 * @psalm-suppress PossiblyUnusedMethod Used by the purge, which is not built yet.
 	 */
 	public function findIdsWithHmacGezetOpBefore(DateTimeImmutable $moment): array {
 		$qb = $this->db->getQueryBuilder();
@@ -127,7 +125,6 @@ class IdentiteitMapper extends QBMapper {
 	/**
 	 * @return list<int>
 	 * @throws Exception
-	 * @psalm-suppress UnusedMethod Used by the purge, which is not built yet.
 	 */
 	private function fetchIds(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
