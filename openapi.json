@@ -137,6 +137,14 @@
                         }
                     },
                     {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -259,6 +267,14 @@
                         "in": "path",
                         "description": "UUID of the identiteit",
                         "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -426,6 +442,14 @@
                         }
                     },
                     {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -523,6 +547,14 @@
                         "in": "path",
                         "description": "UUID of the contactgegeven",
                         "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -630,6 +662,14 @@
                         }
                     },
                     {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -720,6 +760,14 @@
                     }
                 },
                 "parameters": [
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
                     {
                         "name": "OCS-APIRequest",
                         "in": "header",
@@ -852,6 +900,14 @@
                         }
                     },
                     {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -903,11 +959,11 @@
     "tags": [
         {
             "name": "contactgegeven",
-            "description": "The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default)."
+            "description": "Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
         },
         {
             "name": "identiteit",
-            "description": "The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default)."
+            "description": "Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
         }
     ]
 }

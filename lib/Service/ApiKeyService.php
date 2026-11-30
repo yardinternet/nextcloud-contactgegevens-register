@@ -49,6 +49,18 @@ class ApiKeyService {
 		$this->appConfig->deleteKey(Application::APP_ID, self::CONFIG_KEY);
 	}
 
+	/**
+	 * Whether the key is the configured one. Without a configured key, no key is valid.
+	 */
+	public function isValid(string $key): bool {
+		$storedHash = $this->storedHash();
+		if ($storedHash === '' || $key === '') {
+			return false;
+		}
+
+		return hash_equals($storedHash, hash('sha256', $key));
+	}
+
 	private function storedHash(): string {
 		return $this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '', lazy: true);
 	}

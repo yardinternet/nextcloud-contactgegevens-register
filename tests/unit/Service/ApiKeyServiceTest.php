@@ -57,10 +57,32 @@ final class ApiKeyServiceTest extends TestCase {
 		$this->assertTrue($this->service->exists());
 	}
 
-	public function testRevokeRemovesTheKey(): void {
+	public function testIsValidAcceptsTheGeneratedKey(): void {
+		$this->service->generate();
+		$this->assertTrue($this->service->isValid(self::KEY));
+	}
+
+	public function testIsValidRejectsAnotherKey(): void {
+		$this->service->generate();
+		$this->assertFalse($this->service->isValid(strrev(self::KEY)));
+	}
+
+	public function testIsValidRejectsAnEmptyKey(): void {
+		$this->service->generate();
+		$this->assertFalse($this->service->isValid(''));
+	}
+
+	public function testIsValidRejectsEverythingWithoutAConfiguredKey(): void {
+		$this->assertFalse($this->service->isValid(self::KEY));
+		// The hash of an empty string must not open the API either.
+		$this->assertFalse($this->service->isValid(''));
+	}
+
+	public function testRevokeInvalidatesTheKey(): void {
 		$this->service->generate();
 		$this->service->revoke();
 
 		$this->assertFalse($this->service->exists());
+		$this->assertFalse($this->service->isValid(self::KEY));
 	}
 }

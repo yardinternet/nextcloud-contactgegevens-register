@@ -12,12 +12,14 @@ use OCA\ContactgegevensRegister\Service\IdentiteitService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\RequestHeader;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
- * The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default).
+ * Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The
+ * endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key.
  *
  * @psalm-import-type ContactgegevensRegisterIdentiteit from ResponseDefinitions
  * @psalm-import-type ContactgegevensRegisterFout from ResponseDefinitions
@@ -46,6 +48,7 @@ final class IdentiteitController extends OCSController {
 	 * 400: Invalid HMAC, or vorigeHmac equals hmac
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/identiteiten')]
 	public function create(string $hmac, ?string $vorigeHmac = null): DataResponse {
 		try {
@@ -70,6 +73,7 @@ final class IdentiteitController extends OCSController {
 	 * 404: Identiteit not found
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/identiteiten/{uuid}')]
 	public function destroy(string $uuid): DataResponse {
 		try {

@@ -13,12 +13,14 @@ use OCA\ContactgegevensRegister\Service\ContactgegevenService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\RequestHeader;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
- * The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default).
+ * Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The
+ * endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key.
  *
  * @psalm-import-type ContactgegevensRegisterContactgegeven from ResponseDefinitions
  * @psalm-import-type ContactgegevensRegisterFout from ResponseDefinitions
@@ -43,6 +45,7 @@ final class ContactgegevenController extends OCSController {
 	 * 404: Identiteit not found
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/identiteiten/{uuid}/contactgegevens')]
 	public function index(string $uuid, bool $isGeverifieerd = false): DataResponse {
 		try {
@@ -69,6 +72,7 @@ final class ContactgegevenController extends OCSController {
 	 * 409: The identiteit already has this waarde, compared case-insensitively
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/identiteiten/{uuid}/contactgegevens')]
 	public function create(string $uuid, string $soort, string $waarde): DataResponse {
 		try {
@@ -94,6 +98,7 @@ final class ContactgegevenController extends OCSController {
 	 * 404: Contactgegeven not found
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/contactgegevens/{uuid}/verifieer')]
 	public function verify(string $uuid): DataResponse {
 		try {
@@ -116,6 +121,7 @@ final class ContactgegevenController extends OCSController {
 	 * 404: Contactgegeven not found
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/contactgegevens/{uuid}/primair')]
 	public function makePrimair(string $uuid): DataResponse {
 		try {
@@ -138,6 +144,7 @@ final class ContactgegevenController extends OCSController {
 	 * 404: Contactgegeven not found
 	 */
 	#[PublicPage]
+	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/contactgegevens/{uuid}')]
 	public function destroy(string $uuid): DataResponse {
 		try {
