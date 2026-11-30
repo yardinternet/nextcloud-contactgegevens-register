@@ -25,5 +25,6 @@
 	</dependencies>
 	<commands>
 		<command>OCA\ContactgegevensRegister\Command\Purge</command>
+		<command>OCA\ContactgegevensRegister\Command\PurgeEmpty</command>
 	</commands>
 </info>
