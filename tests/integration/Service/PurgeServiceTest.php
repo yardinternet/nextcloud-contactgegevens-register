@@ -75,6 +75,28 @@ final class PurgeServiceTest extends TestCase {
 		$this->assertSame($identiteit->getId(), $this->identiteitMapper->findById($identiteit->getId())->getId());
 	}
 
+	public function testPurgesEmptyIdentiteitenOlderThan24Hours(): void {
+		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$oldEmpty = $this->createIdentiteit($now->modify('-25 hours')->format('Y-m-d H:i:s'));
+		$oldWithContactgegeven = $this->createIdentiteit($now->modify('-25 hours')->format('Y-m-d H:i:s'));
+		$this->addContactgegeven($oldWithContactgegeven);
+		$recentEmpty = $this->createIdentiteit($now->modify('-23 hours')->format('Y-m-d H:i:s'));
+
+		$deleted = $this->purgeService->purgeEmpty();
+
+		$this->assertGreaterThanOrEqual(1, $deleted);
+		$this->assertDeleted($oldEmpty);
+		$this->assertSame($oldWithContactgegeven->getId(), $this->identiteitMapper->findById($oldWithContactgegeven->getId())->getId());
+		$this->assertSame($recentEmpty->getId(), $this->identiteitMapper->findById($recentEmpty->getId())->getId());
+	}
+
+	public function testPurgeEmptyDryRunDeletesNothing(): void {
+		$identiteit = $this->createIdentiteit('2000-01-01 00:00:00');
+
+		$this->assertGreaterThanOrEqual(1, $this->purgeService->purgeEmpty(true));
+		$this->assertSame($identiteit->getId(), $this->identiteitMapper->findById($identiteit->getId())->getId());
+	}
+
 	private function createIdentiteit(string $hmacGezetOp): Identiteit {
 		$identiteit = new Identiteit();
 		$identiteit->setUuid(Uuid::v4()->toRfc4122());

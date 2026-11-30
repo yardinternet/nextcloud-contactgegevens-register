@@ -108,7 +108,6 @@ class IdentiteitMapper extends QBMapper {
 	 *
 	 * @return list<int>
 	 * @throws Exception
-	 * @psalm-suppress PossiblyUnusedMethod Used by the purge, which is not built yet.
 	 */
 	public function findIdsWithoutContactgegevensBefore(DateTimeImmutable $moment): array {
 		$qb = $this->db->getQueryBuilder();
