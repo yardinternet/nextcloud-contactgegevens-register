@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\ContactgegevensRegister\Middleware;
+
+use Exception;
+use OCA\ContactgegevensRegister\Exception\NietGeauthenticeerdException;
+use OCA\ContactgegevensRegister\Service\ApiKeyService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Middleware;
+use OCP\IRequest;
+use OCP\Security\Bruteforce\IThrottler;
+use OCP\Security\Bruteforce\MaxDelayReached;
+
+/**
+ * Denies every request to the app's controllers that lacks the API key of the Mijn Omgeving (ADR 0001, 0012).
+ *
+ * A refusal counts as a failed attempt for Nextcloud's brute force protection. Once an IP address has made too many,
+ * `sleepDelayOrThrowOnMax()` throws, and core's BruteForceMiddleware turns that into a 429.
+ */
+final class ApiKeyMiddleware extends Middleware {
+	public const string HEADER = 'X-Api-Key';
+	private const string THROTTLE_ACTION = 'contactgegevensregister_api_key';
+
+	/** @psalm-suppress PossiblyUnusedMethod Instantiated by the DI container */
+	public function __construct(
+		private readonly IRequest $request,
+		private readonly ApiKeyService $apiKeyService,
+		private readonly IThrottler $throttler,
+	) {
+	}
+
+	/**
+	 * @throws MaxDelayReached when the IP address made too many failed attempts
+	 * @throws NietGeauthenticeerdException when the key is missing or wrong
+	 */
+	#[\Override]
+	public function beforeController(Controller $controller, string $methodName): void {
+		$ip = $this->request->getRemoteAddress();
+		$this->throttler->sleepDelayOrThrowOnMax($ip, self::THROTTLE_ACTION);
+
+		if (!$this->apiKeyService->isValid($this->request->getHeader(self::HEADER))) {
+			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $ip);
+			throw new NietGeauthenticeerdException('Missing or invalid API key');
+		}
+
+		$this->throttler->resetDelay($ip, self::THROTTLE_ACTION, []);
+	}
+
+	/**
+	 * Core's OCSMiddleware wraps a 401 from an OCS controller in the OCS envelope, with the message in `ocs.meta`.
+	 */
+	#[\Override]
+	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
+		if ($exception instanceof NietGeauthenticeerdException) {
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_UNAUTHORIZED);
+		}
+
+		throw $exception;
+	}
+}
