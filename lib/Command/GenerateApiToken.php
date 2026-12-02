@@ -36,7 +36,7 @@ final class GenerateApiToken extends Command {
 
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$audience = $input->getOption('user-ip-address');
+		$audience = $input->getOption('user-ip-address'); // using the IP as the audience value makes sure that only the IP that created the token, can use the token.
 
 		if (false === is_string($audience)) {
 			$output->writeln('It is required to add the \'user-ip-address\' option');

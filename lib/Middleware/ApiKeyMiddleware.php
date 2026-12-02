@@ -48,6 +48,7 @@ final class ApiKeyMiddleware extends Middleware {
 		// ApiTokenController generates the access tokes, so access to this controller depends on the validity of the refresh token
 		$jwtTokenType = $controller::class === ApiTokenController::class ? JwtTokenType::REFRESH_TOKEN : JwtTokenType::ACCESS_TOKEN;
 
+		// using the IP as the audience value makes sure that only the IP that created the token, can use the token.
 		if (!$this->apiKeyService->isValid($this->getBearerToken(), $jwtTokenType, $this->request->getRemoteAddress())) {
 			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $ip);
 			throw new NietGeauthenticeerdException('Missing or invalid Bearer token');

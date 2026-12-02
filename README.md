@@ -45,7 +45,10 @@ Genereer de API token
 occ contactgegevensregister:api-token:generate --user-ip-address '127.0.0.1'
 ```
 
-Verwijder de API token
+`--user-ip-address`: enkel de server met het ingestelde IP kan gebruik maken van deze token.
+
+Secret keys die gebruikt worden voor het maken van de tokens hergenereren. Letop! Hierdoor worden
+alle gegenereerde tokens ongeldig.
 
 ```bash
 occ contactgegevensregister:api-token:generate:secret

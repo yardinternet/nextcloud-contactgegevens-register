@@ -35,7 +35,7 @@ final class ApiTokenController extends OCSController {
 	#[ApiRoute(verb: 'GET', url: '/api/v1/auth/access-token')]
 	public function getAccessToken(): DataResponse {
 		return new DataResponse([
-			'token' => $this->apiKeyService->generate($this->request->getRemoteAddress(), JwtTokenType::ACCESS_TOKEN),
+			'token' => $this->apiKeyService->generate($this->request->getRemoteAddress(), JwtTokenType::ACCESS_TOKEN), // using the IP as the audience value makes sure that only the IP that created the token, can use the token.
 		]);
 	}
 
