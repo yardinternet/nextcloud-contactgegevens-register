@@ -42,13 +42,13 @@ gecontroleerd voor pull requests.
 Genereer de API token
 
 ```bash
-occ contactgegevensregister:api-key:generate
+occ contactgegevensregister:api-token:generate --user-ip-address '127.0.0.1'
 ```
 
 Verwijder de API token
 
 ```bash
-occ contactgegevensregister:api-key:revoke
+occ contactgegevensregister:api-token:generate:secret
 ```
 
 ## Over ons
