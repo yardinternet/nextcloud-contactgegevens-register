@@ -55,15 +55,15 @@ class ApiKeyService {
 
 	/**
 	 * @param string $audience the audience value for the JWT token, a identiefier (like the url) of the user that will use the token
-	 * @param JwtTokenType $jwtTokenType witch token type to generate, affects witch secret is used
+	 * @param JwtTokenType $jwtTokenType which token type to generate, affects witch secret is used
 	 * @return string JWT token
 	 */
 	public function generate(string $audience, JwtTokenType $jwtTokenType): string {
 		$payload = [
-			"iss" => $this->urlGenerator->getBaseUrl(),     	// Issuer
-			"aud" => $audience,         			        	// Audience
-			"iat" => time(),            						// Issued at
-			"exp" => $this->tokenExpireTimestamp($jwtTokenType),				// Expires after one day
+			"iss" => $this->urlGenerator->getBaseUrl(),     		// Issuer
+			"aud" => $audience,         			        		// Audience
+			"iat" => time(),            							// Issued at
+			"exp" => $this->tokenExpireTimestamp($jwtTokenType),	// Expire timestamp
 		];
 
 		return JWT::encode($payload, $this->getSecretKey($jwtTokenType), self::JWT_ALGORITHM);
@@ -76,7 +76,7 @@ class ApiKeyService {
 			return false;
 		}
 
-		return $decoded->iss === $this->urlGenerator->getBaseUrl() && $decoded->aud === $audience;
+		return ($decoded->iss ?? null) === $this->urlGenerator->getBaseUrl() && ($decoded->aud ?? null) === $audience;
 	}
 
 	/**
