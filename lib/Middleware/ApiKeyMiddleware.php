@@ -17,13 +17,13 @@ use OCP\Security\Bruteforce\IThrottler;
 use OCP\Security\Bruteforce\MaxDelayReached;
 
 /**
- * Denies every request to the app's controllers that lacks the API key of the Mijn Omgeving (ADR 0001, 0012).
+ * Denies every request to the app's controllers that lacks the Bearer token.
  *
  * A refusal counts as a failed attempt for Nextcloud's brute force protection. Once an IP address has made too many,
  * `sleepDelayOrThrowOnMax()` throws, and core's BruteForceMiddleware turns that into a 429.
  */
 final class ApiKeyMiddleware extends Middleware {
-	public const string HEADER = 'X-Api-Key';
+	public const string HEADER = 'authorization';
 	private const string THROTTLE_ACTION = 'contactgegevensregister_api_key';
 
 	/** @psalm-suppress PossiblyUnusedMethod Instantiated by the DI container */
@@ -43,9 +43,9 @@ final class ApiKeyMiddleware extends Middleware {
 		$ip = $this->request->getRemoteAddress();
 		$this->throttler->sleepDelayOrThrowOnMax($ip, self::THROTTLE_ACTION);
 
-		if (!$this->apiKeyService->isValid($this->request->getHeader(self::HEADER))) {
+		if (!$this->apiKeyService->isValid($this->getBearerToken())) {
 			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $ip);
-			throw new NietGeauthenticeerdException('Missing or invalid API key');
+			throw new NietGeauthenticeerdException('Missing or invalid Bearer token');
 		}
 
 		$this->throttler->resetDelay($ip, self::THROTTLE_ACTION, []);
@@ -61,5 +61,11 @@ final class ApiKeyMiddleware extends Middleware {
 		}
 
 		throw $exception;
+	}
+
+	private function getBearerToken(): string
+	{
+		$bearerToken = $this->request->getHeader(self::HEADER);
+		return str_replace('Bearer ', '', $bearerToken);
 	}
 }

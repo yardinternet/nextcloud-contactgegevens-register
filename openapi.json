@@ -137,9 +137,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -272,9 +272,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -442,9 +442,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -552,9 +552,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -662,9 +662,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -761,9 +761,9 @@
                 },
                 "parameters": [
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -900,9 +900,9 @@
                         }
                     },
                     {
-                        "name": "x-api-key",
+                        "name": "authorization",
                         "in": "header",
-                        "description": "API key of the Mijn Omgeving, checked by ApiKeyMiddleware",
+                        "description": "Bearer Token, checked by ApiKeyMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -959,11 +959,11 @@
     "tags": [
         {
             "name": "contactgegeven",
-            "description": "Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
+            "description": "Every request needs a Bearer token in the Authorization header, or it gets a 401. The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
         },
         {
             "name": "identiteit",
-            "description": "Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
+            "description": "Every request needs a Bearer token in the Authorization header, or it gets a 401. The endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key."
         }
     ]
 }
