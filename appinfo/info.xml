@@ -19,7 +19,7 @@
 		<nextcloud min-version="34" max-version="36"/>
 	</dependencies>
 	<commands>
-		<command>OCA\ContactgegevensRegister\Command\GenerateApiKey</command>
-		<command>OCA\ContactgegevensRegister\Command\RevokeApiKey</command>
+		<command>OCA\ContactgegevensRegister\Command\GenerateApiToken</command>
+		<command>OCA\ContactgegevensRegister\Command\GenerateSecretToken</command>
 	</commands>
 </info>
