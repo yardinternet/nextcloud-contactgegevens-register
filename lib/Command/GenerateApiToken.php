@@ -27,16 +27,16 @@ final class GenerateApiToken extends Command {
 			->setName('contactgegevensregister:api-token:generate')
 			->setDescription('Generate the refresh API, bearer, token used to fetch the access token')
 			->addOption(
-				'audience',
-				'aud',
+				'user-ip-address',
+				null,
 				InputOption::VALUE_REQUIRED,
-				'Set audience to generate the API key',
+				'IP address to store in the audience value of JWT',
 			);
 	}
 
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$audience = $input->getOption('audience');
+		$audience = $input->getOption('token-owner-label');
 
 		if (false === is_string($audience)) {
 			$output->writeln('It is required to add the \'user-ip-address\' option');

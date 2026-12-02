@@ -69,14 +69,14 @@ class ApiKeyService {
 		return JWT::encode($payload, $this->getSecretKey($jwtTokenType), self::JWT_ALGORITHM);
 	}
 
-	public function isValid(string $jwt, JwtTokenType $jwtTokenType): bool {
+	public function isValid(string $jwt, JwtTokenType $jwtTokenType, string $audience): bool {
 		try {
 			$decoded = JWT::decode($jwt, new Key($this->getSecretKey($jwtTokenType), self::JWT_ALGORITHM));
 		} catch (\Exception $e) {
 			return false;
 		}
 
-		return $decoded->iss === $this->urlGenerator->getBaseUrl();
+		return $decoded->iss === $this->urlGenerator->getBaseUrl() && $decoded->aud === $audience;
 	}
 
 	/**
