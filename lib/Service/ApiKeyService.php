@@ -4,64 +4,101 @@ declare(strict_types=1);
 
 namespace OCA\ContactgegevensRegister\Service;
 
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use OCA\ContactgegevensRegister\AppInfo\Application;
+use OCA\ContactgegevensRegister\Enums\JwtTokenType;
 use OCP\IAppConfig;
+use OCP\IURLGenerator;
 use OCP\Security\ISecureRandom;
 
-/**
- * The one API key of the Mijn Omgeving (ADR 0012). Only the SHA-256 hash of the key is stored; a random key this long
- * can't be found from its hash, so no slow password hash is needed.
- */
 class ApiKeyService {
-	public const string CONFIG_KEY = 'api_key_hash';
-	private const int KEY_LENGTH = 64;
+	public const string CONFIG_KEY_PREFIX = 'jwt_secret';
+	public const string JWT_ALGORITHM = 'HS256';
+	private const int KEY_LENGTH = 256;
+	private const int DAY_IN_SECONDS = 86400;
+	private const int YEAR_IN_SECONDS = 31536000;
 
 	/** @psalm-suppress PossiblyUnusedMethod Instantiated by the DI container */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ISecureRandom $secureRandom,
+		private readonly IURLGenerator $urlGenerator,
 	) {
 	}
 
-	public function exists(): bool {
-		return $this->storedHash() !== '';
+	public function areSecretKeysSet(): bool {
+		$configValues = $this->appConfig->getAllValues(Application::APP_ID, self::CONFIG_KEY_PREFIX);
+
+		foreach (JwtTokenType::cases() as $type) {
+			if (null === ($configValues[$this->configKey($type)] ?? null)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	public function generateSecretKeys(): void {
+		foreach (JwtTokenType::cases() as $type) {
+			$key = $this->secureRandom->generate(self::KEY_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
+
+			$this->appConfig->setValueString(
+				Application::APP_ID,
+				$this->configKey($type),
+				hash('sha256', $key),
+				lazy: true,
+				sensitive: true,
+			);
+		}
 	}
 
 	/**
-	 * Generate a new key and store its hash. A key that existed stops working at once.
-	 *
-	 * @return string The key itself, which is not stored and can't be shown again
+	 * @param string $audience the audience value for the JWT token, a identiefier (like the url) of the user that will use the token
+	 * @param JwtTokenType $jwtTokenType witch token type to generate, affects witch secret is used
+	 * @return string JWT token
 	 */
-	public function generate(): string {
-		$key = $this->secureRandom->generate(self::KEY_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
-		$this->appConfig->setValueString(
-			Application::APP_ID,
-			self::CONFIG_KEY,
-			hash('sha256', $key),
-			lazy: true,
-			sensitive: true,
-		);
+	public function generate(string $audience, JwtTokenType $jwtTokenType): string {
+		$payload = [
+			"iss" => $this->urlGenerator->getBaseUrl(),     	// Issuer
+			"aud" => $audience,         			        	// Audience
+			"iat" => time(),            						// Issued at
+			"exp" => $this->tokenExpireTimestamp($jwtTokenType),				// Expires after one day
+		];
 
-		return $key;
+		return JWT::encode($payload, $this->getSecretKey($jwtTokenType), self::JWT_ALGORITHM);
 	}
 
-	public function revoke(): void {
-		$this->appConfig->deleteKey(Application::APP_ID, self::CONFIG_KEY);
-	}
-
-	/**
-	 * Whether the key is the configured one. Without a configured key, no key is valid.
-	 */
-	public function isValid(string $key): bool {
-		$storedHash = $this->storedHash();
-		if ($storedHash === '' || $key === '') {
+	public function isValid(string $jwt, JwtTokenType $jwtTokenType): bool {
+		try {
+			$decoded = JWT::decode($jwt, new Key($this->getSecretKey($jwtTokenType), self::JWT_ALGORITHM));
+		} catch (\Exception $e) {
 			return false;
 		}
 
-		return hash_equals($storedHash, hash('sha256', $key));
+		return $decoded->iss === $this->urlGenerator->getBaseUrl();
 	}
 
-	private function storedHash(): string {
-		return $this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '', lazy: true);
+	/**
+	 * @param JwtTokenType $jwtTokenType witch secret key to return, different JWT token types use different secret keys
+	 * @return string secret key
+	 */
+	private function getSecretKey(JwtTokenType $jwtTokenType): string {
+		return $this->appConfig->getValueString(Application::APP_ID, $this->configKey($jwtTokenType), '', lazy: true);
+	}
+
+	private function configKey(JwtTokenType $jwtTokenType): string {
+		return self::CONFIG_KEY_PREFIX . '_' . $jwtTokenType->value;
+	}
+
+	private function tokenExpireTimestamp(JwtTokenType $jwtTokenType): int {
+		$timeOffset = self::DAY_IN_SECONDS;
+
+		// Refresh token duration is 2 years
+		if (JwtTokenType::REFRESH_TOKEN === $jwtTokenType) {
+			$timeOffset = self::YEAR_IN_SECONDS * 2;
+		}
+
+		return time() + $timeOffset;
 	}
 }
