@@ -6,7 +6,7 @@
 	<description>Afgeschermd register dat een gepseudonimiseerde identiteit (BSN via DigiD, of een bedrijfsidentificatie via eHerkenning) koppelt aan geverifieerde, versleutelde e-mailadressen en telefoonnummers en een voorkeurskanaal. Bedoeld voor gebruik met de Mijn Omgeving van een gemeente: de backend daarvan pseudonimiseert en versleutelt, zodat het register nooit een BSN, KvK-nummer, e-mailadres of telefoonnummer in platte tekst ziet. Veldnamen volgen de API-standaard Klantinteracties.</description>
 	<version>1.0.0</version>
 	<licence>AGPL-3.0-or-later</licence>
-	<author mail="marc.schwartz@yard.nl">Marc Schwartz</author>
+	<author mail="info@yard.nl">Yard | Digital Agency</author>
 	<namespace>ContactgegevensRegister</namespace>
 	<category>integration</category>
 	<website>https://github.com/yardinternet/nextcloud-contactgegevens-register</website>

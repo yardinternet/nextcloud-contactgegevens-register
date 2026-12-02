@@ -37,6 +37,20 @@ Beschikbare scripts:
 Commits volgen de [Conventional Commits](https://www.conventionalcommits.org/) conventie; dit wordt in CI
 gecontroleerd voor pull requests.
 
-## Licentie
+## Gebruik
 
-[AGPL-3.0-or-later](LICENSE)
+Genereer de API token
+
+```bash
+occ contactgegevensregister:api-key:generate
+```
+
+Verwijder de API token
+
+```bash
+occ contactgegevensregister:api-key:revoke
+```
+
+## Over ons
+
+[![banner](https://raw.githubusercontent.com/yardinternet/.github/refs/heads/main/profile/assets/small-banner-github.svg)](https://www.yard.nl/werken-bij/)
