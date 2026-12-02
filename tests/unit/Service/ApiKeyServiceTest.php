@@ -16,7 +16,9 @@ use PHPUnit\Framework\TestCase;
 
 final class ApiKeyServiceTest extends TestCase {
 	private const string BASE_URL = 'https://cloud.example.com';
-	private const string AUDIENCE = 'https://mijn-omgeving.example.com';
+	// The middleware uses the caller's IP address as the audience.
+	private const string AUDIENCE = '192.0.2.10';
+	private const string OTHER_AUDIENCE = '198.51.100.20';
 	private const int DAY_IN_SECONDS = 86400;
 	private const int TWO_YEARS_IN_SECONDS = 2 * 31536000;
 
@@ -130,7 +132,7 @@ final class ApiKeyServiceTest extends TestCase {
 		$this->service->generateSecretKeys();
 
 		foreach (JwtTokenType::cases() as $type) {
-			$this->assertTrue($this->service->isValid($this->service->generate(self::AUDIENCE, $type), $type));
+			$this->assertTrue($this->service->isValid($this->service->generate(self::AUDIENCE, $type), $type, self::AUDIENCE));
 		}
 	}
 
@@ -143,7 +145,7 @@ final class ApiKeyServiceTest extends TestCase {
 
 		foreach ($cases as $i => $type) {
 			$otherType = $cases[($i + 1) % count($cases)];
-			$this->assertFalse($this->service->isValid($this->service->generate(self::AUDIENCE, $type), $otherType));
+			$this->assertFalse($this->service->isValid($this->service->generate(self::AUDIENCE, $type), $otherType, self::AUDIENCE));
 		}
 	}
 
@@ -152,14 +154,40 @@ final class ApiKeyServiceTest extends TestCase {
 		$token = $this->service->generate(self::AUDIENCE, JwtTokenType::REFRESH_TOKEN);
 		$this->service->generateSecretKeys();
 
-		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN));
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
 	}
 
 	public function testIsValidRejectsATokenSignedWithAnotherSecret(): void {
 		$this->service->generateSecretKeys();
 		$token = JWT::encode($this->claims(), hash('sha256', 'another secret'), ApiKeyService::JWT_ALGORITHM);
 
-		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN));
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
+	}
+
+	public function testIsValidRejectsATokenForAnotherAudience(): void {
+		$this->service->generateSecretKeys();
+
+		foreach (JwtTokenType::cases() as $type) {
+			$token = $this->service->generate(self::OTHER_AUDIENCE, $type);
+			$this->assertFalse($this->service->isValid($token, $type, self::AUDIENCE));
+		}
+	}
+
+	public function testIsValidRejectsATokenWithoutAnAudience(): void {
+		$this->service->generateSecretKeys();
+		$secret = $this->stored[$this->configKey(JwtTokenType::REFRESH_TOKEN)];
+		$claims = $this->claims();
+		unset($claims['aud']);
+		$token = JWT::encode($claims, $secret, ApiKeyService::JWT_ALGORITHM);
+
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
+	}
+
+	public function testIsValidRejectsAnEmptyAudience(): void {
+		$this->service->generateSecretKeys();
+		$token = $this->service->generate(self::AUDIENCE, JwtTokenType::REFRESH_TOKEN);
+
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, ''));
 	}
 
 	public function testIsValidRejectsATokenFromAnotherIssuer(): void {
@@ -167,7 +195,7 @@ final class ApiKeyServiceTest extends TestCase {
 		$token = $this->service->generate(self::AUDIENCE, JwtTokenType::REFRESH_TOKEN);
 		$this->baseUrl = 'https://other-cloud.example.com';
 
-		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN));
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
 	}
 
 	public function testIsValidRejectsAnExpiredToken(): void {
@@ -175,24 +203,24 @@ final class ApiKeyServiceTest extends TestCase {
 		$secret = $this->stored[$this->configKey(JwtTokenType::REFRESH_TOKEN)];
 		$token = JWT::encode($this->claims(exp: time() - 60), $secret, ApiKeyService::JWT_ALGORITHM);
 
-		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN));
+		$this->assertFalse($this->service->isValid($token, JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
 	}
 
 	public function testIsValidRejectsMalformedTokens(): void {
 		$this->service->generateSecretKeys();
 		$token = $this->service->generate(self::AUDIENCE, JwtTokenType::REFRESH_TOKEN);
 
-		$this->assertFalse($this->service->isValid('', JwtTokenType::REFRESH_TOKEN));
-		$this->assertFalse($this->service->isValid('not.a.jwt', JwtTokenType::REFRESH_TOKEN));
-		$this->assertFalse($this->service->isValid($token . 'x', JwtTokenType::REFRESH_TOKEN));
+		$this->assertFalse($this->service->isValid('', JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
+		$this->assertFalse($this->service->isValid('not.a.jwt', JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
+		$this->assertFalse($this->service->isValid($token . 'x', JwtTokenType::REFRESH_TOKEN, self::AUDIENCE));
 	}
 
 	public function testIsValidRejectsEverythingWithoutConfiguredSecrets(): void {
 		$token = JWT::encode($this->claims(), hash('sha256', 'any secret'), ApiKeyService::JWT_ALGORITHM);
 
 		foreach (JwtTokenType::cases() as $type) {
-			$this->assertFalse($this->service->isValid($token, $type));
-			$this->assertFalse($this->service->isValid('', $type));
+			$this->assertFalse($this->service->isValid($token, $type, self::AUDIENCE));
+			$this->assertFalse($this->service->isValid('', $type, self::AUDIENCE));
 		}
 	}
 
