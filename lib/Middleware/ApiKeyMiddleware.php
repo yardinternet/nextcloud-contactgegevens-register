@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OCA\ContactgegevensRegister\Middleware;
 
 use Exception;
+use OCA\ContactgegevensRegister\Controller\ApiTokenController;
+use OCA\ContactgegevensRegister\Enums\JwtTokenType;
 use OCA\ContactgegevensRegister\Exception\NietGeauthenticeerdException;
 use OCA\ContactgegevensRegister\Service\ApiKeyService;
 use OCP\AppFramework\Controller;
@@ -17,13 +19,13 @@ use OCP\Security\Bruteforce\IThrottler;
 use OCP\Security\Bruteforce\MaxDelayReached;
 
 /**
- * Denies every request to the app's controllers that lacks the API key of the Mijn Omgeving (ADR 0001, 0012).
+ * Denies every request to the app's controllers that lacks the Bearer token.
  *
  * A refusal counts as a failed attempt for Nextcloud's brute force protection. Once an IP address has made too many,
  * `sleepDelayOrThrowOnMax()` throws, and core's BruteForceMiddleware turns that into a 429.
  */
 final class ApiKeyMiddleware extends Middleware {
-	public const string HEADER = 'X-Api-Key';
+	public const string HEADER = 'authorization';
 	private const string THROTTLE_ACTION = 'contactgegevensregister_api_key';
 
 	/** @psalm-suppress PossiblyUnusedMethod Instantiated by the DI container */
@@ -43,9 +45,15 @@ final class ApiKeyMiddleware extends Middleware {
 		$ip = $this->request->getRemoteAddress();
 		$this->throttler->sleepDelayOrThrowOnMax($ip, self::THROTTLE_ACTION);
 
-		if (!$this->apiKeyService->isValid($this->request->getHeader(self::HEADER))) {
+		// ApiTokenController generates the access tokes, so access to this controller depends on the validity of the refresh token
+		$jwtTokenType = $controller::class === ApiTokenController::class ? JwtTokenType::REFRESH_TOKEN : JwtTokenType::ACCESS_TOKEN;
+
+		$token = $this->getBearerToken();
+
+		// using the IP as the audience value makes sure that only the IP that created the token, can use the token.
+		if ('' === $token && false === $this->apiKeyService->isValid($token, $jwtTokenType, $this->request->getRemoteAddress())) {
 			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $ip);
-			throw new NietGeauthenticeerdException('Missing or invalid API key');
+			throw new NietGeauthenticeerdException('Missing or invalid Bearer token');
 		}
 
 		$this->throttler->resetDelay($ip, self::THROTTLE_ACTION, []);
@@ -61,5 +69,12 @@ final class ApiKeyMiddleware extends Middleware {
 		}
 
 		throw $exception;
+	}
+
+	private function getBearerToken(): string
+	{
+		$bearerToken = $this->request->getHeader(self::HEADER);
+		$token = preg_match('/^Bearer\s+(\S+)$/i', $bearerToken, $matches);
+		return $matches[1] ?? '';
 	}
 }

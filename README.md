@@ -10,7 +10,7 @@ Klantinteracties.
 
 ## Vereisten
 
-- Nextcloud 34 of 35
+- Nextcloud 34 t/m 36
 - PHP 8.3 of hoger
 - MySQL 8.0+, PostgreSQL 10+ of SQLite (Oracle wordt niet ondersteund)
 
@@ -37,6 +37,23 @@ Beschikbare scripts:
 Commits volgen de [Conventional Commits](https://www.conventionalcommits.org/) conventie; dit wordt in CI
 gecontroleerd voor pull requests.
 
-## Licentie
+## Gebruik
 
-[AGPL-3.0-or-later](LICENSE)
+Genereer de API token
+
+```bash
+occ contactgegevensregister:api-token:generate --user-ip-address '127.0.0.1'
+```
+
+`--user-ip-address`: enkel de server met het ingestelde IP kan gebruik maken van deze token.
+
+Secret keys die gebruikt worden voor het maken van de tokens hergenereren. Letop! Hierdoor worden
+alle gegenereerde tokens ongeldig.
+
+```bash
+occ contactgegevensregister:api-token:generate:secret
+```
+
+## Over ons
+
+[![banner](https://raw.githubusercontent.com/yardinternet/.github/refs/heads/main/profile/assets/small-banner-github.svg)](https://www.yard.nl/werken-bij/)

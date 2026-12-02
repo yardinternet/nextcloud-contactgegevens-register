@@ -18,7 +18,7 @@ use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
- * Every request needs the API key of the Mijn Omgeving in the X-Api-Key header, or it gets a 401 (ADR 0012). The
+ * Every request needs a Bearer token in the Authorization header, or it gets a 401. The
  * endpoints are public pages because the caller is not a Nextcloud user; ApiKeyMiddleware checks the key.
  *
  * @psalm-import-type ContactgegevensRegisterIdentiteit from ResponseDefinitions
@@ -48,7 +48,7 @@ final class IdentiteitController extends OCSController {
 	 * 400: Invalid HMAC, or vorigeHmac equals hmac
 	 */
 	#[PublicPage]
-	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
+	#[RequestHeader(name: 'authorization', description: 'Bearer Token, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/identiteiten')]
 	public function create(string $hmac, ?string $vorigeHmac = null): DataResponse {
 		try {
@@ -73,7 +73,7 @@ final class IdentiteitController extends OCSController {
 	 * 404: Identiteit not found
 	 */
 	#[PublicPage]
-	#[RequestHeader(name: 'x-api-key', description: 'API key of the Mijn Omgeving, checked by ApiKeyMiddleware', indirect: true)]
+	#[RequestHeader(name: 'authorization', description: 'Bearer Token, checked by ApiKeyMiddleware', indirect: true)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/identiteiten/{uuid}')]
 	public function destroy(string $uuid): DataResponse {
 		try {
