@@ -10,7 +10,7 @@ Klantinteracties.
 
 ## Vereisten
 
-- Nextcloud 34 of 35
+- Nextcloud 34 t/m 36
 - PHP 8.3 of hoger
 - MySQL 8.0+, PostgreSQL 10+ of SQLite (Oracle wordt niet ondersteund)
 
