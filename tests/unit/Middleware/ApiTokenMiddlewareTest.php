@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\ContactgegevensRegister\Tests\Unit\Middleware;
 
 use Exception;
+use OCA\ContactgegevensRegister\Controller\ApiTokenController;
 use OCA\ContactgegevensRegister\Enums\JwtTokenType;
 use OCA\ContactgegevensRegister\Exception\NietGeauthenticeerdException;
 use OCA\ContactgegevensRegister\Middleware\ApiTokenMiddleware;
@@ -36,6 +37,7 @@ final class ApiTokenMiddlewareTest extends TestCase {
 		$this->request->method('getRemoteAddress')->willReturn(self::IP);
 		$this->apiTokenService = $this->createMock(ApiTokenService::class);
 		$this->throttler = $this->createMock(IThrottler::class);
+		// Any controller other than ApiTokenController takes an access token.
 		$this->controller = $this->createMock(OCSController::class);
 
 		$this->middleware = new ApiTokenMiddleware($this->request, $this->apiTokenService, $this->throttler);
@@ -51,6 +53,28 @@ final class ApiTokenMiddlewareTest extends TestCase {
 		$this->throttler->expects($this->once())->method('resetDelay')->with(self::IP, self::ACTION, []);
 
 		$this->middleware->beforeController($this->controller, 'create');
+	}
+
+	public function testTheTokenControllerTakesARefreshToken(): void {
+		$this->sendAuthorizationHeader('Bearer ' . self::TOKEN);
+		$this->apiTokenService->expects($this->once())
+			->method('isValid')
+			->with(self::TOKEN, JwtTokenType::REFRESH_TOKEN, self::IP)
+			->willReturn(true);
+		$this->throttler->expects($this->once())->method('resetDelay')->with(self::IP, self::ACTION, []);
+
+		$this->middleware->beforeController($this->tokenController(), 'createAccessToken');
+	}
+
+	public function testTheTokenControllerRefusesAnAccessToken(): void {
+		$this->sendAuthorizationHeader('Bearer ' . self::TOKEN);
+		// The token is a valid access token, but not a valid refresh token.
+		$this->apiTokenService->method('isValid')
+			->willReturnCallback(static fn (string $jwt, JwtTokenType $type): bool => $type === JwtTokenType::ACCESS_TOKEN);
+		$this->throttler->expects($this->once())->method('registerAttempt')->with(self::ACTION, self::IP);
+
+		$this->expectException(NietGeauthenticeerdException::class);
+		$this->middleware->beforeController($this->tokenController(), 'createAccessToken');
 	}
 
 	public function testRefusesAnInvalidTokenAndRegistersAnAttempt(): void {
@@ -124,6 +148,10 @@ final class ApiTokenMiddlewareTest extends TestCase {
 
 		$this->expectExceptionObject($exception);
 		$this->middleware->afterException($this->controller, 'create', $exception);
+	}
+
+	private function tokenController(): ApiTokenController {
+		return new ApiTokenController($this->request, $this->apiTokenService);
 	}
 
 	private function sendAuthorizationHeader(string $value): void {

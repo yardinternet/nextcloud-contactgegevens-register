@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\ContactgegevensRegister\Middleware;
 
 use Exception;
+use OCA\ContactgegevensRegister\Controller\ApiTokenController;
 use OCA\ContactgegevensRegister\Enums\JwtTokenType;
 use OCA\ContactgegevensRegister\Exception\NietGeauthenticeerdException;
 use OCA\ContactgegevensRegister\Service\ApiTokenService;
@@ -44,8 +45,11 @@ final class ApiTokenMiddleware extends Middleware {
 		$ip = $this->request->getRemoteAddress();
 		$this->throttler->sleepDelayOrThrowOnMax($ip, self::THROTTLE_ACTION);
 
+		// ApiTokenController hands out the access tokens, so it is the one controller that takes a refresh token.
+		$type = $controller instanceof ApiTokenController ? JwtTokenType::REFRESH_TOKEN : JwtTokenType::ACCESS_TOKEN;
+
 		// The IP address is the audience of the token, so a token only works from the address it was issued for.
-		if (!$this->apiTokenService->isValid($this->getBearerToken(), JwtTokenType::ACCESS_TOKEN, $ip)) {
+		if (!$this->apiTokenService->isValid($this->getBearerToken(), $type, $ip)) {
 			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $ip);
 			throw new NietGeauthenticeerdException('Missing or invalid Bearer token');
 		}
