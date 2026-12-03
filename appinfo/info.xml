@@ -21,5 +21,6 @@
 	</dependencies>
 	<commands>
 		<command>OCA\ContactgegevensRegister\Command\GenerateApiToken</command>
+		<command>OCA\ContactgegevensRegister\Command\GenerateSecretToken</command>
 	</commands>
 </info>
