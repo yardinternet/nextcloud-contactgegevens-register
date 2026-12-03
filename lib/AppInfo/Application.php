@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\ContactgegevensRegister\AppInfo;
 
+use OCA\ContactgegevensRegister\Middleware\ApiTokenMiddleware;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -20,6 +21,7 @@ final class Application extends App implements IBootstrap {
 
 	#[\Override]
 	public function register(IRegistrationContext $context): void {
+		$context->registerMiddleware(ApiTokenMiddleware::class);
 	}
 
 	#[\Override]

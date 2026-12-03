@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace OCA\ContactgegevensRegister\Service;
 
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use OCA\ContactgegevensRegister\AppInfo\Application;
 use OCA\ContactgegevensRegister\Enums\JwtTokenType;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Security\ISecureRandom;
+use Throwable;
 
 /**
- * Signs the JWTs that give access to the API (ADR 0012).
+ * Signs and validates the JWTs that give access to the API (ADR 0012).
  *
  * Each token type is signed with its own secret, so a token of one type is never accepted as the other.
  */
@@ -73,6 +75,27 @@ class ApiTokenService {
 			$this->getSecret($type),
 			self::JWT_ALGORITHM,
 		);
+	}
+
+	/**
+	 * @param string $audience IP address the request comes from
+	 */
+	public function isValid(string $jwt, JwtTokenType $type, string $audience): bool {
+		if ($jwt === '' || $audience === '') {
+			return false;
+		}
+
+		try {
+			// Throws for a wrong signature, an expired token, a malformed token and a missing secret.
+			$claims = JWT::decode($jwt, new Key($this->getSecret($type), self::JWT_ALGORITHM));
+		} catch (Throwable) {
+			return false;
+		}
+
+		// The library accepts a token without an expiry time; every token of the register has one.
+		return isset($claims->exp)
+			&& ($claims->iss ?? null) === $this->issuer()
+			&& ($claims->aud ?? null) === $audience;
 	}
 
 	/**
