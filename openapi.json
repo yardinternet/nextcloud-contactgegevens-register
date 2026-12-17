@@ -101,6 +101,85 @@
         }
     },
     "paths": {
+        "/ocs/v2.php/apps/contactgegevensregister/api/v1/auth/access-token": {
+            "post": {
+                "operationId": "api_token-create-access-token",
+                "summary": "Exchange the refresh token for an access token",
+                "description": "The access token is valid for one hour, and only from the IP address that asked for it.",
+                "tags": [
+                    "api_token"
+                ],
+                "security": [
+                    {},
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer refresh token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "description": "Required to be true for the API request to pass",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Access token issued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "token"
+                                                    ],
+                                                    "properties": {
+                                                        "token": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/ocs/v2.php/apps/contactgegevensregister/api/v1/identiteiten/{uuid}/contactgegevens": {
             "get": {
                 "operationId": "contactgegeven-index",
@@ -134,6 +213,14 @@
                         "schema": {
                             "type": "boolean",
                             "default": false
+                        }
+                    },
+                    {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
                         }
                     },
                     {
@@ -259,6 +346,14 @@
                         "in": "path",
                         "description": "UUID of the identiteit",
                         "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -426,6 +521,14 @@
                         }
                     },
                     {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -523,6 +626,14 @@
                         "in": "path",
                         "description": "UUID of the contactgegeven",
                         "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
                         "schema": {
                             "type": "string"
                         }
@@ -630,6 +741,14 @@
                         }
                     },
                     {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -720,6 +839,14 @@
                     }
                 },
                 "parameters": [
+                    {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
                     {
                         "name": "OCS-APIRequest",
                         "in": "header",
@@ -852,6 +979,14 @@
                         }
                     },
                     {
+                        "name": "authorization",
+                        "in": "header",
+                        "description": "Bearer access token, checked by ApiTokenMiddleware",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -902,12 +1037,16 @@
     },
     "tags": [
         {
+            "name": "api_token",
+            "description": "The only controller that takes a refresh token instead of an access token, or the request gets a 401 (ADR 0012). The endpoint is a public page because the caller is not a Nextcloud user; ApiTokenMiddleware checks the token."
+        },
+        {
             "name": "contactgegeven",
-            "description": "The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default)."
+            "description": "Every request needs an access token in the Authorization header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiTokenMiddleware checks the token."
         },
         {
             "name": "identiteit",
-            "description": "The endpoints are public until the token system is added (ADR 0001 requires access to be denied by default)."
+            "description": "Every request needs an access token in the Authorization header, or it gets a 401 (ADR 0012). The endpoints are public pages because the caller is not a Nextcloud user; ApiTokenMiddleware checks the token."
         }
     ]
 }

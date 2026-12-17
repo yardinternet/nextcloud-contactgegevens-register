@@ -27,3 +27,4 @@ ones were rejected.
 | [0009](0009-key-rotation-overlap-window.md) | Key rotation over an overlap window; stale identiteiten are purged by date | accepted |
 | [0010](0010-action-endpoints-instead-of-patch.md) | One endpoint per transition instead of a general update | accepted |
 | [0011](0011-identiteit-without-contactgegevens.md) | An identiteit may exist without contactgegevens | accepted |
+| [0012](0012-access-and-refresh-tokens.md) | Access and refresh tokens, issued and checked by the app | accepted |
