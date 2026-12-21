@@ -84,17 +84,17 @@ final class IdentiteitMapperTest extends TestCase {
 		$this->contactgegevenMapper->findByUuid($contactgegeven->getUuid());
 	}
 
-	public function testFindsIdsWithHmacGezetOpBefore(): void {
+	public function testFindsIdsWithHmacBefore(): void {
 		$before = $this->createIdentiteit(new DateTimeImmutable('2000-01-01 23:59:59', new DateTimeZone('UTC')));
 		$at = $this->createIdentiteit(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
-		$ids = $this->identiteitMapper->findIdsWithHmacGezetOpBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
+		$ids = $this->identiteitMapper->findIdsWithHmacBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
 		$this->assertContains($before->getId(), $ids);
 		$this->assertNotContains($at->getId(), $ids);
 	}
 
-	public function testFindsIdsWithoutContactgegevensBefore(): void {
+	public function testFindsEmptyIdsWithHmacBefore(): void {
 		$old = new DateTimeImmutable('2000-01-01 00:00:00', new DateTimeZone('UTC'));
 		$empty = $this->createIdentiteit($old);
 		$withContactgegeven = $this->createIdentiteit($old);
@@ -107,7 +107,7 @@ final class IdentiteitMapperTest extends TestCase {
 		$contactgegeven->setWaarde('b@example.org');
 		$this->contactgegevenMapper->insert($contactgegeven);
 
-		$ids = $this->identiteitMapper->findIdsWithoutContactgegevensBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
+		$ids = $this->identiteitMapper->findEmptyIdsWithHmacBefore(new DateTimeImmutable('2000-01-02 00:00:00', new DateTimeZone('UTC')));
 
 		$this->assertContains($empty->getId(), $ids);
 		$this->assertNotContains($withContactgegeven->getId(), $ids);
