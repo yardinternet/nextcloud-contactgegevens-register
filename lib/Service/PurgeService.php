@@ -31,7 +31,7 @@ class PurgeService {
 	 */
 	public function purgeByHmacGezetOp(DateTimeImmutable $datum, bool $dryRun = false): int {
 		$nextDay = $datum->setTimezone(new DateTimeZone('UTC'))->setTime(0, 0)->modify('+1 day');
-		$ids = $this->identiteitMapper->findIdsWithHmacGezetOpBefore($nextDay);
+		$ids = $this->identiteitMapper->findIdsWithHmacBefore($nextDay);
 
 		return $dryRun ? count($ids) : $this->identiteitMapper->deleteByIds($ids);
 	}
@@ -46,7 +46,7 @@ class PurgeService {
 		$moment = $this->timeFactory->now()
 			->setTimezone(new DateTimeZone('UTC'))
 			->modify(sprintf('-%d seconds', self::EMPTY_MAX_AGE_SECONDS));
-		$ids = $this->identiteitMapper->findIdsWithoutContactgegevensBefore($moment);
+		$ids = $this->identiteitMapper->findEmptyIdsWithHmacBefore($moment);
 
 		return $dryRun ? count($ids) : $this->identiteitMapper->deleteByIds($ids);
 	}

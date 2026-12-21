@@ -93,7 +93,7 @@ class IdentiteitMapper extends QBMapper {
 	 * @return list<int>
 	 * @throws Exception
 	 */
-	public function findIdsWithHmacGezetOpBefore(DateTimeImmutable $moment): array {
+	public function findIdsWithHmacBefore(DateTimeImmutable $moment): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')
 			->from($this->getTableName())
@@ -104,12 +104,12 @@ class IdentiteitMapper extends QBMapper {
 	}
 
 	/**
-	 * The ids of the identiteiten without contactgegevens whose hmac was set before this moment.
+	 * The ids of the identiteiten without contactgegevens (empty identiteiten) whose hmac was set before this moment.
 	 *
 	 * @return list<int>
 	 * @throws Exception
 	 */
-	public function findIdsWithoutContactgegevensBefore(DateTimeImmutable $moment): array {
+	public function findEmptyIdsWithHmacBefore(DateTimeImmutable $moment): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('i.id')
 			->from($this->getTableName(), 'i')
